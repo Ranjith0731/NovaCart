@@ -1,0 +1,229 @@
+🏗️ **Project Design Document**
+
+## 📘 Project Title
+
+# **NovaCart – Scalable E-Commerce Platform**
+
+## 💡 **Overview**
+
+**NovaCart** is a **scalable, fault-tolerant, full-stack e-commerce platform** built using **Java Spring Boot** on the backend and **ReactJS** on the frontend.
+The application is designed to handle large-scale traffic, real-time order processing, and a distributed, event-driven architecture — incorporating **both High-Level and Low-Level System Design** principles.
+
+The project’s primary goal is to demonstrate deep technical capability in **backend engineering, system architecture, and modern software design**, making it an ideal capstone project for FAANG-level interviews.
+
+---
+
+## 🎯 **Objective**
+
+* To design and build a **real-world, production-ready e-commerce system** that is modular, secure, scalable, and extensible.
+* To showcase mastery of **Spring Boot ecosystem, distributed system concepts, microservice patterns, and modern DevOps practices**.
+* To demonstrate clear understanding of **both high-level architectural design** (scalability, reliability, concurrency) and **low-level design** (clean code, OOP, and design patterns).
+
+---
+
+## 🧱 **Architecture Summary**
+
+NovaCart follows a **modular layered architecture** with a **microservice-ready monorepo** design.
+Each domain module (User, Product, Cart, Order, Payment, Notification) is independently deployable and communicates via REST and asynchronous events.
+
+### 🔹 Architectural Highlights
+
+* **Backend:** Java 17, Spring Boot 3, Spring Data JPA, Spring Security, JWT, Redis, Kafka
+* **Frontend:** ReactJS + TypeScript, TailwindCSS / Material UI
+* **Database Layer:** MySQL (transactional), MongoDB (catalog), Redis (caching)
+* **Deployment:** Docker + AWS EC2 + Nginx + Jenkins (future CI/CD)
+* **Design Patterns:** Factory, Builder, Singleton, Strategy, Observer (Kafka event listeners)
+
+---
+
+## ⚙️ **Core Modules and Responsibilities**
+
+### 1️⃣ **User Service**
+
+* User registration, authentication, and profile management
+* Role-based access: `USER`, `ADMIN`
+* Spring Security + JWT token-based authentication
+* Password encryption using BCrypt
+* REST endpoints for profile and user settings
+
+### 2️⃣ **Product Service**
+
+* CRUD operations for product management
+* Multi-category classification with search and filtering
+* Integration with MongoDB for flexible catalog storage
+* Product caching using Redis for faster reads
+* Image upload and storage integration (AWS S3 or local)
+
+### 3️⃣ **Cart Service**
+
+* Manage cart items per user
+* Add, remove, and update product quantities
+* Persistent cart storage (Redis + MySQL hybrid caching pattern)
+* Real-time sync with frontend for cart updates
+
+### 4️⃣ **Order Service**
+
+* Order placement, validation, and tracking
+* Order lifecycle states: `PENDING`, `PAID`, `SHIPPED`, `DELIVERED`, `CANCELLED`
+* Event-driven confirmation via Kafka producer-consumer pattern
+* Saga pattern for consistency across multiple services
+
+### 5️⃣ **Payment Service**
+
+* Integration with mock payment gateway (Stripe or Razorpay)
+* Handles transaction IDs, statuses, and payment validation
+* Implements **Idempotency** to avoid double payments
+* Kafka event triggers to update order and notification services
+
+### 6️⃣ **Notification Service**
+
+* Asynchronous message delivery for order updates
+* Kafka consumer listens for events like order confirmation or payment success
+* Email/SMS mock notifications
+
+---
+
+## 🧠 **High-Level System Design Components**
+
+| Component            | Description                                                                      |
+| -------------------- | -------------------------------------------------------------------------------- |
+| **API Gateway**      | Acts as a single entry point; enables routing, load balancing, and rate limiting |
+| **Load Balancer**    | Distributes incoming traffic evenly across backend instances                     |
+| **Service Registry** | Manages dynamic service discovery (Eureka or Consul)                             |
+| **Database Layer**   | Uses both SQL (MySQL) and NoSQL (MongoDB) for flexibility                        |
+| **Caching Layer**    | Redis for hot product data and session caching                                   |
+| **Message Broker**   | Kafka for asynchronous communication between services                            |
+| **Monitoring**       | ELK stack for centralized logging and metrics                                    |
+| **Deployment**       | Docker containers orchestrated via docker-compose or ECS                         |
+| **Security**         | JWT, CORS protection, input sanitization, and rate limiting                      |
+
+---
+
+## 🧩 **Low-Level Design Principles**
+
+### 🔸 Core Entities
+
+* **User**
+
+  * id, name, email, password, role
+* **Product**
+
+  * id, name, description, price, stock, category, rating, imageURL
+* **CartItem**
+
+  * id, userId, productId, quantity
+* **Order**
+
+  * id, userId, totalAmount, status, timestamp
+* **Payment**
+
+  * id, orderId, transactionId, status
+* **Notification**
+
+  * id, userId, type, message, timestamp
+
+### 🔸 Class Design Patterns
+
+| Pattern               | Usage                                           |
+| --------------------- | ----------------------------------------------- |
+| **Factory Pattern**   | DTO ↔ Entity conversions                        |
+| **Builder Pattern**   | Response construction (cleaner object creation) |
+| **Observer Pattern**  | Kafka-based async event notifications           |
+| **Strategy Pattern**  | Payment gateway handling (Stripe / Razorpay)    |
+| **Singleton Pattern** | Service beans, cache configurations             |
+
+### 🔸 Other Engineering Details
+
+* **Exception Handling:** Global `@ControllerAdvice` with custom error codes
+* **Validation:** `@Valid` and custom annotation validators
+* **DTO Layer:** Request/response separation for cleaner API design
+* **Unit Testing:** JUnit 5 + Mockito for all services
+* **Integration Testing:** Using Postman / REST Assured
+
+---
+
+## 🧭 **System Design Diagram Overview**
+
+### **High-Level Architecture**
+
+```
+          ┌───────────────────────────────┐
+          │          Frontend             │
+          │  React + TypeScript (NovaUI)  │
+          └──────────────┬────────────────┘
+                         │ REST APIs
+                         ▼
+        ┌─────────────────────────────────────────┐
+        │           Spring Boot Backend            │
+        │──────────────────────────────────────────│
+        │ User   │ Product │ Order │ Payment │ Cart │
+        └──────────────────┬───────────────────────┘
+                            │
+                            ▼
+                ┌────────────────────┐
+                │     Kafka Broker    │
+                │  (Async Events)     │
+                └────────────────────┘
+                            │
+                            ▼
+               ┌────────────────────────┐
+               │ Redis │ MySQL │ MongoDB │
+               └────────────────────────┘
+```
+
+## 🧩 **Development Roadmap (10-Week Plan)**
+
+| Week | Milestone                   | Key Deliverables                           |
+| ---- | --------------------------- | ------------------------------------------ |
+| 1    | Project setup               | Repo creation, backend skeleton, DB schema |
+| 2    | User Service                | Registration, login, JWT auth              |
+| 3    | Product Service             | CRUD, image upload, search & filters       |
+| 4    | Cart Service                | Add/remove/update cart items               |
+| 5    | Order Service               | Checkout flow + order lifecycle            |
+| 6    | Payment Service             | Payment integration + Kafka events         |
+| 7    | Notification Service        | Email/SMS event triggers                   |
+| 8    | Redis caching + Kafka setup | Optimize response times                    |
+| 9    | Frontend integration        | React pages + REST API connection          |
+| 10   | Final polish                | Docker, Swagger, README, documentation     |
+
+---
+
+## 🚀 **Future Expansion Ideas**
+
+* **AI-powered product recommendations** (collaborative filtering)
+* **Microservice decomposition** (independent services per domain)
+* **GraphQL API Gateway** for optimized queries
+* **Kubernetes deployment** for orchestration
+* **ElasticSearch integration** for full-text product search
+* **WebSocket chat system** for real-time customer support
+
+---
+
+## 🧠 **FAANG-Level Takeaways**
+
+When you present **NovaCart** in interviews, emphasize:
+
+* Scalability patterns (microservices, caching, load balancing)
+* Data consistency approaches (saga pattern, transactions)
+* Event-driven communication (Kafka for async updates)
+* Security (JWT, RBAC, rate limiting)
+* Testing and CI/CD practices (test pyramid, automation)
+* Clean architecture and design principles (SOLID, DRY, modularity)
+
+---
+
+## 📄 **Deliverables**
+
+* ✅ Complete GitHub repository with backend + frontend
+* ✅ Dockerized application
+* ✅ Swagger API documentation
+* ✅ System design diagrams (HLD + LLD + ERD)
+* ✅ README.md with setup guide and architecture summary
+* ✅ Live demo or API testing collection (Postman)
+
+---
+
+## 🏁 **Conclusion**
+
+**NovaCart** is more than a project — it’s an **end-to-end showcase of professional engineering craftsmanship**.
+It demonstrates your ability to think like a **system architect**, code like a **backend engineer**, and structure like a **team lead** — exactly the kind of project FAANG and top-tier companies value most.
